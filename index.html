@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><title>Sô Ares – Vendas na rua</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#732A2A">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:#FBF4EF;color:#2C2C2A}
+.top{background:#732A2A;color:#FAB725;padding:16px 16px 18px;position:sticky;top:0;z-index:2}
+.marca{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;line-height:1}
+.sub{color:#F4DEC8;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.card{background:#5A1F1F;border-radius:12px;padding:10px 12px}
+.card small{color:#F4DEC8;font-size:12px}
+.card b{display:block;font-size:26px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#FAB725;color:#5A1F1F;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
+.chip.c2{background:#F4DEC8}
+main{padding:16px;max-width:520px;margin:0 auto}
+h3{color:#732A2A;margin:0 0 10px;font-size:16px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #E5D3C8;border-radius:10px;margin-bottom:8px;background:#fff;color:#2C2C2A}
+.pags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
+.pag{font:inherit;font-size:15px;padding:12px 0;border:1px solid #E5D3C8;border-radius:10px;background:#fff;color:#2C2C2A}
+.pag.on{background:#732A2A;color:#FAB725;border-color:#732A2A}
+.btn{width:100%;font:inherit;font-size:17px;font-weight:600;padding:14px;border:0;border-radius:12px;background:#FAB725;color:#5A1F1F}
+.btn:disabled{opacity:.6}
+.erro{color:#A32D2D;font-size:13px;min-height:18px;margin:4px 0 6px}
+.ok{background:#EAF3DE;color:#27500A;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0;display:none}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #E5D3C8;gap:8px}
+.n{font-weight:600}.d{font-size:12px;color:#5F5E5A}
+.del{font:inherit;font-size:12px;border:1px solid #E5D3C8;background:#fff;border-radius:8px;padding:6px 8px;color:#A32D2D;white-space:nowrap}
+.data{width:auto;padding:6px 8px;font-size:14px;margin:0;border:0;border-radius:8px}
+</style></head><body>
+<div class="top">
+<div class="row"><div><div class="marca">Sô Ares</div><div class="sub">vendas na rua</div></div><input type="date" id="data" class="data"></div>
+<div class="cards"><div class="card"><small>Vendas</small><b id="qtd">–</b></div><div class="card"><small>Total do dia</small><b id="total">–</b></div></div>
+<div class="chips" id="chips"></div>
+</div>
+<main>
+<h3>Nova venda</h3>
+<input id="cliente" placeholder="Cliente" autocomplete="off">
+<input id="comprou" placeholder="O que comprou" autocomplete="off">
+<input id="valor" placeholder="Valor (ex.: 95 ou 95,50)" inputmode="decimal" autocomplete="off">
+<div class="pags" id="pags"></div>
+<div class="erro" id="erro"></div>
+<button class="btn" id="lancar">Lançar venda</button>
+<div class="ok" id="ok">Venda lançada ✓</div>
+<h3 style="margin-top:22px">Vendas do dia</h3>
+<div id="lista"><div class="d">Carregando…</div></div>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbyr6PVzPU8ioE1gyWWOhg_-vvJZ5KRDLAWckPNcc0mU4ZREr2eROIQa0yA_51PG4gBXIw/exec';
+function _run(){var s=null,f=null,o={withSuccessHandler:function(x){s=x;return o;},withFailureHandler:function(x){f=x;return o;}};
+['resumo','lancar','apagar','painel','salvarPartida'].forEach(function(m){o[m]=function(){var a=[].slice.call(arguments);
+var url=API+'?api='+m+'&args='+encodeURIComponent(JSON.stringify(a));
+function go(n){fetch(url,{credentials:'omit'}).then(function(r){return r.text();}).then(function(t){var j=JSON.parse(t);if(j&&j.erro)throw new Error(j.erro);if(s)s(j);})
+.catch(function(e){if(n>0)setTimeout(function(){go(n-1);},1500);else if(f)f(e);});}go(m==='lancar'?0:2);};});return o;}
+window.google={script:{}};Object.defineProperty(window.google.script,'run',{get:_run});
+</script>
+<script>
+var PAGS=['Pix','Dinheiro','Crédito','Débito','Fiado','Permuta'];
+var pag='';
+function el(id){return document.getElementById(id);}
+function brl(n){var f=(Math.round(n*100)%100)?2:0;return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:f,maximumFractionDigits:2});}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:Math.round(n*100)/100;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+PAGS.forEach(function(p){var b=document.createElement('button');b.className='pag';b.textContent=p;b.onclick=function(){pag=p;[].forEach.call(document.querySelectorAll('.pag'),function(x){x.classList.toggle('on',x===b);});el('erro').textContent='';};el('pags').appendChild(b);});
+function mostra(r){
+el('qtd').textContent=r.qtd;el('total').textContent=brl(r.total);
+var ch='';PAGS.forEach(function(p){if(r.por[p]){ch+='<span class="chip'+((p==='Fiado'||p==='Permuta')?' c2':'')+'">'+p+' '+brl(r.por[p])+'</span>';}});el('chips').innerHTML=ch;
+if(!r.vendas.length){el('lista').innerHTML='<div class="d">Nenhuma venda lançada nesse dia.</div>';return;}
+el('lista').innerHTML=r.vendas.map(function(v){return '<div class="item"><div><div class="n">'+esc(v.cliente)+' · '+brl(v.valor)+'</div><div class="d">'+esc(v.pag)+(v.comprou?' · '+esc(v.comprou):'')+'</div></div><button class="del" data-id="'+esc(v.id)+'">apagar</button></div>';}).join('');
+[].forEach.call(document.querySelectorAll('.del'),function(b){b.onclick=function(){if(b.dataset.ok){b.textContent='…';google.script.run.withSuccessHandler(mostra).apagar(b.dataset.id,el('data').value);}else{b.dataset.ok='1';b.textContent='confirmar?';setTimeout(function(){if(document.body.contains(b)){delete b.dataset.ok;b.textContent='apagar';}},4000);}};});
+}
+function carrega(){google.script.run.withSuccessHandler(mostra).resumo(el('data').value);}
+el('data').value=hoje();el('data').onchange=carrega;
+el('lancar').onclick=function(){
+var c=el('cliente').value.trim(),v=num(el('valor').value);
+if(!c){el('erro').textContent='Escreva o nome do cliente';return;}
+if(isNaN(v)||v<=0){el('erro').textContent='Escreva o valor só com número (ex.: 95,50)';return;}
+if(!pag){el('erro').textContent='Toque na forma de pagamento';return;}
+el('erro').textContent='';var b=el('lancar');b.disabled=true;b.textContent='Lançando…';
+google.script.run.withSuccessHandler(function(r){mostra(r);b.disabled=false;b.textContent='Lançar venda';el('cliente').value='';el('comprou').value='';el('valor').value='';pag='';[].forEach.call(document.querySelectorAll('.pag'),function(x){x.classList.remove('on');});el('ok').style.display='block';setTimeout(function(){el('ok').style.display='none';},2500);window.scrollTo(0,0);})
+.withFailureHandler(function(){b.disabled=false;b.textContent='Lançar venda';el('erro').textContent='Não lançou. Confira a internet e tente de novo.';})
+.lancar({data:el('data').value,cliente:c,comprou:el('comprou').value.trim(),valor:v,pag:pag});
+};
+['cliente','valor'].forEach(function(id){el(id).oninput=function(){el('erro').textContent='';};});
+carrega();setInterval(carrega,60000);
+</script></body></html>

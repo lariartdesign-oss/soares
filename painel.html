@@ -1,0 +1,98 @@
+<!DOCTYPE html><html><head><title>Sô Ares – Painel da semana</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#732A2A">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:#FBF4EF;color:#2C2C2A}
+.top{background:#732A2A;color:#FAB725;padding:16px}
+.marca{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;line-height:1}
+.sub{color:#F4DEC8;font-size:13px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:12px;background:#5A1F1F;border-radius:12px;padding:6px}
+.nav button{font:inherit;font-size:20px;background:none;border:0;color:#FAB725;padding:4px 14px}
+.nav span{font-weight:600;font-size:15px}
+main{padding:16px;max-width:620px;margin:0 auto}
+.status{border-radius:14px;padding:16px;margin-bottom:14px}
+.status.ok{background:#EAF3DE;color:#27500A}.status.ruim{background:#FCEBEB;color:#791F1F}.status.neutro{background:#F4DEC8;color:#5A1F1F}
+.status b{display:block;font-size:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #E5D3C8;border-radius:12px;padding:12px}
+.card small{color:#5F5E5A;font-size:12px;display:block}
+.card b{font-size:20px;color:#732A2A}
+.card .d{font-size:11px;color:#5F5E5A;margin-top:2px}
+h3{color:#732A2A;margin:18px 0 8px;font-size:16px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar .l{width:70px;white-space:nowrap;color:#5F5E5A}.bar .t{flex:1;background:#F4E8E1;border-radius:6px;height:22px;position:relative;overflow:hidden}
+.bar .f{position:absolute;left:0;top:0;bottom:0;background:#FAB725}.bar .r{position:absolute;top:0;bottom:0;background:#732A2A}
+.bar .v{width:80px;text-align:right;font-weight:600}
+.leg{font-size:11px;color:#5F5E5A;display:flex;gap:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+th{background:#732A2A;color:#FAB725;text-align:left;padding:8px;font-weight:600}
+td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-space:nowrap}td.dia{white-space:nowrap}
+.falta{color:#A32D2D;font-weight:600}.zero{color:#27500A;font-weight:600}
+.edit{display:flex;gap:6px;margin-top:6px}
+.edit input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid #E5D3C8;border-radius:8px}
+.edit button{font:inherit;font-size:13px;border:0;background:#FAB725;color:#5A1F1F;border-radius:8px;padding:6px 10px;font-weight:600}
+.vazio{font-size:13px;color:#5F5E5A;padding:8px 0}
+.rodape{font-size:11px;color:#5F5E5A;margin-top:18px;line-height:1.5}
+</style></head><body>
+<div class="top"><div class="marca">Sô Ares</div><div class="sub">painel da semana · terça a segunda</div>
+<div class="nav"><button id="ant" aria-label="Semana anterior">‹</button><span id="titulo">…</span><button id="prox" aria-label="Próxima semana">›</button></div></div>
+<main>
+<div class="status neutro" id="status">Carregando…</div>
+<div class="grid">
+<div class="card"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
+<div class="card"><small>Entrou na semana</small><b id="entrou">–</b><div class="d" id="entrouD"></div></div>
+<div class="card"><small>Já pago na semana</small><b id="pago">–</b></div>
+<div class="card"><small>Falta pagar fornecedores</small><b id="falta">–</b><div class="d">até segunda</div></div>
+</div>
+<h3>Vendas por dia</h3>
+<div class="leg"><span><i style="background:#FAB725"></i>feira</span><span><i style="background:#732A2A"></i>rua</span></div>
+<div id="dias"></div>
+<h3>Fornecedores</h3>
+<div id="forn"></div>
+<h3>Pagamentos da semana</h3>
+<div id="pagos"></div>
+<div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Previsão = saldo de partida + entradas − pagamentos − o que falta pagar aos fornecedores. Atualiza sozinho a cada minuto.</div>
+</main>
+<script>
+var API='https://script.google.com/macros/s/AKfycbyr6PVzPU8ioE1gyWWOhg_-vvJZ5KRDLAWckPNcc0mU4ZREr2eROIQa0yA_51PG4gBXIw/exec';
+function _run(){var s=null,f=null,o={withSuccessHandler:function(x){s=x;return o;},withFailureHandler:function(x){f=x;return o;}};
+['resumo','lancar','apagar','painel','salvarPartida'].forEach(function(m){o[m]=function(){var a=[].slice.call(arguments);
+var url=API+'?api='+m+'&args='+encodeURIComponent(JSON.stringify(a));
+function go(n){fetch(url,{credentials:'omit'}).then(function(r){return r.text();}).then(function(t){var j=JSON.parse(t);if(j&&j.erro)throw new Error(j.erro);if(s)s(j);})
+.catch(function(e){if(n>0)setTimeout(function(){go(n-1);},1500);else if(f)f(e);});}go(m==='lancar'?0:2);};});return o;}
+window.google={script:{}};Object.defineProperty(window.google.script,'run',{get:_run});
+</script>
+<script>
+var semana='';
+function el(id){return document.getElementById(id);}
+function brl(n){n=n||0;var f=(Math.round(Math.abs(n)*100)%100)?2:0;return (n<0?'- ':'')+'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:f,maximumFractionDigits:2});}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12);}
+function terca(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);var back=(x.getDay()-2+7)%7;x.setDate(x.getDate()-back);return iso(x);}
+function mover(k){var d=parse(semana);d.setDate(d.getDate()+7*k);semana=iso(d);carrega();}
+var NOMES=['dom','seg','ter','qua','qui','sex','sáb'];
+function rot(s){var d=parse(s);return NOMES[d.getDay()]+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
+function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:n;}
+function mostra(r){
+el('titulo').textContent=rot(r.semana)+' → '+rot(r.fim);
+var st=el('status');
+if(r.partida===null){st.className='status neutro';st.innerHTML='<span>Coloque o saldo de partida da semana para ver a previsão.</span><b>'+brl(r.projecao)+'</b>';}
+else if(r.projecao<0){st.className='status ruim';st.innerHTML='<span>Precisa ir pra rua: faltam</span><b>'+brl(-r.projecao)+'</b>';}
+else{st.className='status ok';st.innerHTML='<span>Pode folgar: depois de pagar tudo, sobra</span><b>'+brl(r.projecao)+'</b>';}
+el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
+el('entrou').textContent=brl(r.entrou);
+var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('fiado a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
+el('entrouD').textContent=det.join(' · ');
+el('pago').textContent=brl(r.totalPago);el('falta').textContent=brl(r.faltaForn);
+var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
+el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
+if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
+else{el('forn').innerHTML='<table><tr><th>Fornecedor</th><th class="n">Notas</th><th class="n">Pago</th><th class="n">Falta</th></tr>'+r.fornecedores.map(function(f){return '<tr><td>'+esc(f.nome)+'</td><td class="n">'+brl(f.notas)+'</td><td class="n">'+brl(f.pago)+'</td><td class="n '+(f.falta>0?'falta':'zero')+'">'+(f.falta>0?brl(f.falta):'ok')+'</td></tr>';}).join('')+'</table>';}
+if(!r.pagos.length){el('pagos').innerHTML='<div class="vazio">Nenhum pagamento lançado nesta semana.</div>';}
+else{el('pagos').innerHTML='<table><tr><th>Dia</th><th>Para</th><th>Como</th><th class="n">Valor</th></tr>'+r.pagos.map(function(p){return '<tr><td class="dia">'+rot(p.data)+'</td><td>'+esc(String(p.quem).split(' (')[0])+(p.onde==='Casa'?' (casa)':'')+'</td><td>'+esc(p.como)+'</td><td class="n">'+brl(p.valor)+'</td></tr>';}).join('')+'</table>';}
+}
+function carrega(){google.script.run.withSuccessHandler(mostra).withFailureHandler(function(){el('status').className='status neutro';el('status').textContent='Não carregou. Confira a internet.';}).painel(semana);}
+el('ant').onclick=function(){mover(-1);};el('prox').onclick=function(){mover(1);};
+el('salvar').onclick=function(){var v=num(el('inPartida').value);if(isNaN(v)){el('inPartida').style.borderColor='#A32D2D';return;}el('inPartida').style.borderColor='';el('salvar').textContent='…';google.script.run.withSuccessHandler(function(r){el('salvar').textContent='Salvar';el('inPartida').value='';mostra(r);}).salvarPartida(semana,v);};
+semana=terca(new Date());carrega();setInterval(carrega,60000);
+</script></body></html>
