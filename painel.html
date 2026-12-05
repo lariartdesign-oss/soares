@@ -30,6 +30,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 .edit{display:flex;gap:6px;margin-top:6px}
 .edit input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid #E5D3C8;border-radius:8px}
 .edit button{font:inherit;font-size:13px;border:0;background:#FAB725;color:#5A1F1F;border-radius:8px;padding:6px 10px;font-weight:600}
+.tot{display:flex;gap:10px;margin-bottom:8px;font-size:13px}.tot span{flex:1;background:#fff;border:1px solid #E5D3C8;border-radius:10px;padding:8px 10px;color:#5F5E5A}.tot b{display:block;font-size:17px;color:#732A2A}.tot .tt{background:#732A2A;border-color:#732A2A;color:#F4DEC8}.tot .tt b{color:#FAB725}.ds{font-size:12px;color:#5F5E5A;white-space:pre-line}.casa{font-size:11px;background:#F4DEC8;color:#5A1F1F;border-radius:6px;padding:1px 6px}
 .vazio{font-size:13px;color:#5F5E5A;padding:8px 0}
 .rodape{font-size:11px;color:#5F5E5A;margin-top:18px;line-height:1.5}
 </style></head><body>
@@ -89,7 +90,7 @@ el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
 else{el('forn').innerHTML='<table><tr><th>Fornecedor</th><th class="n">Notas</th><th class="n">Pago</th><th class="n">Falta</th></tr>'+r.fornecedores.map(function(f){return '<tr><td>'+esc(f.nome)+'</td><td class="n">'+brl(f.notas)+'</td><td class="n">'+brl(f.pago)+'</td><td class="n '+(f.falta>0?'falta':'zero')+'">'+(f.falta>0?brl(f.falta):'ok')+'</td></tr>';}).join('')+'</table>';}
 if(!r.pagos.length){el('pagos').innerHTML='<div class="vazio">Nenhum pagamento lançado nesta semana.</div>';}
-else{el('pagos').innerHTML='<table><tr><th>Dia</th><th>Para</th><th>Como</th><th class="n">Valor</th></tr>'+r.pagos.map(function(p){return '<tr><td class="dia">'+rot(p.data)+'</td><td>'+esc(String(p.quem).split(' (')[0])+(p.onde==='Casa'?' (casa)':'')+'</td><td>'+esc(p.como)+'</td><td class="n">'+brl(p.valor)+'</td></tr>';}).join('')+'</table>';}
+else{var te=0,tc=0;r.pagos.forEach(function(p){if(p.onde==='Casa')tc+=p.valor;else te+=p.valor;});el('pagos').innerHTML='<div class="tot"><span>Empório <b>'+brl(te)+'</b></span><span>Casa <b>'+brl(tc)+'</b></span><span class="tt">Total <b>'+brl(te+tc)+'</b></span></div><table><tr><th>Dia</th><th>Para</th><th>Como</th><th class="n">Valor</th></tr>'+r.pagos.map(function(p){return '<tr><td class="dia">'+rot(p.data)+'</td><td>'+esc(String(p.quem).split(' (')[0])+(p.onde==='Casa'?' <span class="casa">casa</span>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</td><td>'+esc(p.como)+'</td><td class="n">'+brl(p.valor)+'</td></tr>';}).join('')+'</table>';}
 }
 function carrega(){google.script.run.withSuccessHandler(mostra).withFailureHandler(function(){el('status').className='status neutro';el('status').textContent='Não carregou. Confira a internet.';}).painel(semana);}
 el('ant').onclick=function(){mover(-1);};el('prox').onclick=function(){mover(1);};
