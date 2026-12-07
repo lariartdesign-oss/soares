@@ -37,9 +37,11 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div class="top"><div class="marca">Sô Ares</div><div class="sub">painel da semana · terça a segunda</div>
 <div class="nav3"><a href="index.html">🧀 Vendas</a><a href="mov.html">💸 Compras e pag.</a><a href="painel.html" class="on">📊 Painel</a></div><div class="nav"><button id="ant" aria-label="Semana anterior">‹</button><span id="titulo">…</span><button id="prox" aria-label="Próxima semana">›</button></div></div>
 <main>
-<div class="status neutro" id="status">Carregando…</div>
+<div class="status neutro" id="status" style="display:none"></div>
 <div class="grid">
-<div class="card"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
+<div class="card" style="border-color:#732A2A"><small>Vendas da semana</small><b id="vTop">–</b><div class="d">inclui a receber e permuta</div></div>
+<div class="card" style="border-color:#732A2A"><small>Compras da semana</small><b id="cTop">–</b><div class="d">notas de fornecedor</div></div>
+<div class="card" style="display:none"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
 <div class="card"><small>Entrou na semana</small><b id="entrou">–</b><div class="d" id="entrouD"></div></div>
 <div class="card"><small>Já pago na semana</small><b id="pago">–</b></div>
 <div class="card"><small>Falta pagar fornecedores</small><b id="falta">–</b><div class="d">até segunda</div></div>
@@ -51,7 +53,8 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div id="forn"></div>
 <h3>Pagamentos da semana</h3>
 <div id="pagos"></div>
-<div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Previsão = saldo de partida + entradas − pagamentos − o que falta pagar aos fornecedores. Atualiza sozinho a cada minuto.</div>
+<h3>📅 Mês <span id="mesNome"></span></h3><div id="mes"><div class="vazio">Carregando…</div></div>
+<div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Atualiza sozinho a cada minuto.</div>
 </main>
 <script>
 var API='https://script.google.com/macros/s/AKfycbyr6PVzPU8ioE1gyWWOhg_-vvJZ5KRDLAWckPNcc0mU4ZREr2eROIQa0yA_51PG4gBXIw/exec';
@@ -70,7 +73,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2],12);}
 function terca(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);var back=(x.getDay()-2+7)%7;x.setDate(x.getDate()-back);return iso(x);}
-function mover(k){var d=parse(semana);d.setDate(d.getDate()+7*k);semana=iso(d);carrega();}
+function mover(k){var d=parse(semana);d.setDate(d.getDate()+7*k);semana=iso(d);carrega();carregaMes();}
 var NOMES=['dom','seg','ter','qua','qui','sex','sáb'];
 function rot(s){var d=parse(s);return NOMES[d.getDay()]+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
 function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:n;}
@@ -84,7 +87,7 @@ el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
 el('entrou').textContent=brl(r.entrou);
 var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
 el('entrouD').textContent=det.join(' · ');
-el('pago').textContent=brl(r.totalPago);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
+el('pago').textContent=brl(r.totalPago);var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notasSemana||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
 var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
 el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
@@ -95,5 +98,23 @@ else{var te=0,tc=0;r.pagos.forEach(function(p){if(p.onde==='Casa')tc+=p.valor;el
 function carrega(){google.script.run.withSuccessHandler(mostra).withFailureHandler(function(){el('status').className='status neutro';el('status').textContent='Não carregou. Confira a internet.';}).painel(semana);}
 el('ant').onclick=function(){mover(-1);};el('prox').onclick=function(){mover(1);};
 el('salvar').onclick=function(){var v=num(el('inPartida').value);if(isNaN(v)){el('inPartida').style.borderColor='#A32D2D';return;}el('inPartida').style.borderColor='';el('salvar').textContent='…';google.script.run.withSuccessHandler(function(r){el('salvar').textContent='Salvar';el('inPartida').value='';mostra(r);}).salvarPartida(semana,v);};
-semana=terca(new Date());carrega();setInterval(carrega,60000);
+
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var mesCarregado='';
+function carregaMes(){var b=parse(semana);var y=b.getFullYear(),mo=b.getMonth();var chave=y+'-'+mo;if(chave===mesCarregado)return;mesCarregado=chave;
+el('mesNome').textContent='· '+MESES[mo];var ts=[];var d=new Date(y,mo,1,12);while(d.getMonth()===mo){if(d.getDay()===2)ts.push(iso(d));d.setDate(d.getDate()+1);}
+var res=[];var i=0;function prox(){if(i>=ts.length){desenhaMes(ts,res);return;}var t=ts[i];google.script.run.withSuccessHandler(function(r){res.push(r);i++;prox();}).withFailureHandler(function(){res.push(null);i++;prox();}).painel(t);}prox();}
+function desenhaMes(ts,res){var h=iso(new Date());var linhas=[],vF=0,cF=0,nF=0,vR=0,cR=0;
+res.forEach(function(r,k){var v=0,c=0;if(r){r.dias.forEach(function(d){v+=d.total;});r.fornecedores.forEach(function(f){c+=f.notasSemana||0;});}
+var fim=iso(new Date(parse(ts[k]).getTime()+6*864e5));var st=fim<h?'feita':(ts[k]<=h?'atual':'futura');
+if(st==='feita'&&(v||c)){vF+=v;cF+=c;nF++;}if(st!=='futura'){vR+=v;cR+=c;}linhas.push({t:ts[k],v:v,c:c,st:st});});
+var mv=nF?vF/nF:0,mc=nF?cF/nF:0;var vP=vR,cP=cR;
+var html='<table><tr><th>Semana</th><th class="n">Vendas</th><th class="n">Compras</th></tr>';
+linhas.forEach(function(l){if(l.st==='futura'){vP+=mv;cP+=mc;}if(l.st==='atual'){vP+=Math.max(0,mv-l.v);cP+=Math.max(0,mc-l.c);}var fut=l.st==='futura';
+html+='<tr'+(fut?' style="color:#888780;font-style:italic"':'')+'><td class="dia">'+rot(l.t)+(l.st==='atual'?' <span class="casa">agora</span>':'')+(fut?' <span class="ds">previsão</span>':'')+'</td><td class="n">'+(fut?(mv?brl(mv):'–'):brl(l.v))+'</td><td class="n">'+(fut?(mc?brl(mc):'–'):brl(l.c))+'</td></tr>';});
+html+='<tr style="font-weight:600"><td>Realizado</td><td class="n">'+brl(vR)+'</td><td class="n">'+brl(cR)+'</td></tr>';
+html+='<tr style="font-weight:600;background:#F4DEC8"><td>Previsão do mês</td><td class="n">'+brl(vP)+'</td><td class="n">'+brl(cP)+'</td></tr></table>';
+if(!nF)html+='<div class="ds" style="margin-top:6px">A previsão aparece quando a primeira semana do mês fechar.</div>';
+el('mes').innerHTML=html;}
+semana=terca(new Date());carrega();carregaMes();setInterval(carrega,60000);
 </script></body></html>
