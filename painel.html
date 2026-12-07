@@ -33,9 +33,9 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 .tot{display:flex;gap:10px;margin-bottom:8px;font-size:13px}.tot span{flex:1;background:#fff;border:1px solid #E5D3C8;border-radius:10px;padding:8px 10px;color:#5F5E5A}.tot b{display:block;font-size:17px;color:#732A2A}.tot .tt{background:#732A2A;border-color:#732A2A;color:#F4DEC8}.tot .tt b{color:#FAB725}.ds{font-size:12px;color:#5F5E5A;white-space:pre-line}.casa{font-size:11px;background:#F4DEC8;color:#5A1F1F;border-radius:6px;padding:1px 6px}
 .vazio{font-size:13px;color:#5F5E5A;padding:8px 0}
 .rodape{font-size:11px;color:#5F5E5A;margin-top:18px;line-height:1.5}
-</style></head><body>
+.nav3{display:flex;gap:6px;margin-top:10px}.nav3 a{flex:1;text-align:center;font-size:12px;font-weight:600;text-decoration:none;color:#F4DEC8;background:#5A1F1F;border-radius:20px;padding:6px 4px}.nav3 a.on{background:#FAB725;color:#5A1F1F}</style></head><body>
 <div class="top"><div class="marca">Sô Ares</div><div class="sub">painel da semana · terça a segunda</div>
-<div class="nav"><button id="ant" aria-label="Semana anterior">‹</button><span id="titulo">…</span><button id="prox" aria-label="Próxima semana">›</button></div></div>
+<div class="nav3"><a href="index.html">🧀 Vendas</a><a href="mov.html">💸 Compras e pag.</a><a href="painel.html" class="on">📊 Painel</a></div><div class="nav"><button id="ant" aria-label="Semana anterior">‹</button><span id="titulo">…</span><button id="prox" aria-label="Próxima semana">›</button></div></div>
 <main>
 <div class="status neutro" id="status">Carregando…</div>
 <div class="grid">
@@ -46,7 +46,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 </div>
 <h3>Vendas por dia</h3>
 <div class="leg"><span><i style="background:#FAB725"></i>feira</span><span><i style="background:#732A2A"></i>rua</span></div>
-<div id="dias"></div>
+<div id="dias"></div><div class="tot" style="margin-top:8px"><span class="tt">Vendas da semana <b id="vSem">–</b></span></div><div class="d" style="font-size:11px;color:#5F5E5A">Inclui a receber e permuta. O "Entrou na semana" conta só o dinheiro que entrou.</div>
 <h3>Fornecedores</h3>
 <div id="forn"></div>
 <h3>Pagamentos da semana</h3>
@@ -82,9 +82,9 @@ else if(r.projecao<0){st.className='status ruim';st.innerHTML='<span>Precisa ir 
 else{st.className='status ok';st.innerHTML='<span>Pode folgar: depois de pagar tudo, sobra</span><b>'+brl(r.projecao)+'</b>';}
 el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
 el('entrou').textContent=brl(r.entrou);
-var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('fiado a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
+var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
 el('entrouD').textContent=det.join(' · ');
-el('pago').textContent=brl(r.totalPago);el('falta').textContent=brl(r.faltaForn);
+el('pago').textContent=brl(r.totalPago);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
 var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
 el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
