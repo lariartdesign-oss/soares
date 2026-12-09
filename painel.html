@@ -114,11 +114,11 @@ res.forEach(function(r,k){var v=0,c=0;if(r){r.dias.forEach(function(d){v+=d.tota
 var fim=iso(new Date(parse(ts[k]).getTime()+6*864e5));var st=fim<h?'feita':(ts[k]<=h?'atual':'futura');
 if(st==='feita'&&(v||c)){vF+=v;cF+=c;nF++;}if(st!=='futura'){vR+=v;cR+=c;}linhas.push({t:ts[k],v:v,c:c,st:st});});
 var mv=nF?vF/nF:0,mc=nF?cF/nF:0;var vP=vR,cP=cR;
-var html='<table><tr><th>Semana</th><th class="n">Vendas</th><th class="n">Compras</th></tr>';
+var html='<table><tr><th>Semana</th><th class="n">Vendas</th><th class="n">Compras</th><th class="n">Lucro</th></tr>';function lu(x){return '<td class="n" style="font-weight:600;color:'+(x<0?'#B23B3B':'#2E7D4F')+'">'+brl(x)+'</td>';}
 linhas.forEach(function(l){if(l.st==='futura'){vP+=mv;cP+=mc;}if(l.st==='atual'){vP+=Math.max(0,mv-l.v);cP+=Math.max(0,mc-l.c);}var fut=l.st==='futura';
 html+='<tr'+(fut?' style="color:#888780;font-style:italic"':'')+'><td class="dia">'+rot(l.t)+(l.st==='atual'?' <span class="casa">agora</span>':'')+(fut?' <span class="ds">previsão</span>':'')+'</td><td class="n">'+(fut?(mv?brl(mv):'–'):brl(l.v))+'</td><td class="n">'+(fut?(mc?brl(mc):'–'):brl(l.c))+'</td></tr>';});
-html+='<tr style="font-weight:600"><td>Realizado</td><td class="n">'+brl(vR)+'</td><td class="n">'+brl(cR)+'</td></tr>';
-html+='<tr style="font-weight:600;background:#F4DEC8"><td>Previsão do mês</td><td class="n">'+brl(vP)+'</td><td class="n">'+brl(cP)+'</td></tr></table>';
+html+='<tr style="font-weight:600"><td>Realizado</td><td class="n">'+brl(vR)+'</td><td class="n">'+brl(cR)+'</td>'+lu(vR-cR)+'</tr>';
+html+='<tr style="font-weight:600;background:#F4DEC8"><td>Previsão do mês</td><td class="n">'+brl(vP)+'</td><td class="n">'+brl(cP)+'</td>'+lu(vP-cP)+'</tr></table>';html+='<div class="ds" style="margin-top:6px">Lucro = vendas da semana − notas de fornecedor da semana (que ele paga na semana seguinte).</div>';
 if(!nF)html+='<div class="ds" style="margin-top:6px">A previsão aparece quando a primeira semana do mês fechar.</div>';
 el('mes').innerHTML=html;}
 semana=terca(new Date());carrega();carregaMes();setInterval(carrega,60000);
