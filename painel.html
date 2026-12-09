@@ -78,6 +78,11 @@ var NOMES=['dom','seg','ter','qua','qui','sex','sáb'];
 function rot(s){var d=parse(s);return NOMES[d.getDay()]+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
 function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:n;}
 function mostra(r){
+var _fs={};(r.fornecedores||[]).forEach(function(f){_fs[f.nome]={nome:f.nome,notas:f.notasSemana||0,pago:0};});
+(r.pagos||[]).forEach(function(x){var w=String(x.quem||'').trim().split(' ')[0];if(['Sid','Eduardo','Santina','João','Farinha'].indexOf(w)>=0){if(!_fs[w])_fs[w]={nome:w,notas:0,pago:0};_fs[w].pago+=x.valor;}});
+r.fornecedores=Object.keys(_fs).map(function(k){var f=_fs[k];f.falta=Math.round((f.notas-f.pago)*100)/100;return f;}).filter(function(f){return f.notas||f.pago;});
+r.faltaForn=r.fornecedores.reduce(function(s,f){return s+Math.max(f.falta,0);},0);
+
 el('titulo').textContent=rot(r.semana)+' → '+rot(r.fim);
 var st=el('status');
 if(r.partida===null){st.className='status neutro';st.innerHTML='<span>Coloque o saldo de partida da semana para ver a previsão.</span><b>'+brl(r.projecao)+'</b>';}
@@ -87,7 +92,7 @@ el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
 el('entrou').textContent=brl(r.entrou);
 var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
 el('entrouD').textContent=det.join(' · ');
-el('pago').textContent=brl(r.totalPago);var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notasSemana||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
+el('pago').textContent=brl(r.totalPago);var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notas||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
 var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
 el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
