@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><title>Sô Ares – Vendas do dia</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#732A2A">
+<!DOCTYPE html><html lang="pt-BR"><head><title>Sô Ares – Vendas do dia</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#732A2A"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sô Ares"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:#FBF4EF;color:#2C2C2A}
@@ -64,6 +64,7 @@ label.l{font-size:13px;color:#5F5E5A;display:block;margin:2px 0 4px}
 <button class="btn" id="lancar">Lançar venda</button>
 <div class="ok" id="ok"></div>
 <div class="bloco"><h3>📝 Encomendas em aberto <span id="nPed"></span></h3><div id="pedidos"><div class="vazio">Carregando…</div></div></div>
+<div class="bloco"><h3>🔍 Buscar vendas</h3><div style="display:flex;gap:6px"><input id="q" placeholder="Cliente, produto ou data (ex.: 03/12)" style="margin:0"><button class="btn" id="qBtn" style="width:auto;padding:0 16px">🔍</button></div><div id="qRes" style="margin-top:8px"></div></div>
 <div class="bloco"><h3>💰 Vendas do dia</h3><div id="lista"><div class="vazio">Carregando…</div></div></div>
 </main>
 <div class="modal" id="modal"><div class="sheet">
@@ -154,5 +155,11 @@ google.script.run.withSuccessHandler(function(r){mostra(r);b.disabled=false;b.te
 };
 ['cliente','valor'].forEach(function(id){el(id).oninput=function(){el('erro').textContent='';};});
 if([0,3,5].indexOf(new Date().getDay())>=0)setModo('feira');
+
+function busca(){var t=el('q').value.trim();if(!t){el('qRes').innerHTML='';return;}el('qRes').innerHTML='<div class="vazio">Buscando…</div>';
+google.script.run.withSuccessHandler(function(r){if(!r.lista.length){el('qRes').innerHTML='<div class="vazio">Nada encontrado.</div>';return;}
+el('qRes').innerHTML='<div class="d" style="margin-bottom:4px">'+r.total+' encontrada(s)'+(r.total>r.lista.length?' · mostrando as '+r.lista.length+' mais recentes':'')+'</div>'+r.lista.map(function(v){return '<div class="item"><div class="top2"><div class="n">'+esc(v.cliente)+'</div><div class="n">'+(v.valor?brl(v.valor):'')+'</div></div><div class="d">'+rot(v.data)+' · '+esc(v.pag?lab(v.pag):'encomenda')+'</div><div class="itens">'+esc(v.comprou)+'</div></div>';}).join('');})
+.withFailureHandler(function(){el('qRes').innerHTML='<div class="vazio">Não buscou. Confira a internet.</div>';}).buscar(t);}
+el('qBtn').onclick=busca;el('q').onkeydown=function(e){if(e.key==='Enter')busca();};
 carrega();setInterval(carrega,60000);
 </script></body></html>

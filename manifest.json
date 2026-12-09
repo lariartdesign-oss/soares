@@ -1,0 +1,1 @@
+{"name": "Sô Ares", "short_name": "Sô Ares", "start_url": "./index.html", "display": "standalone", "background_color": "#FBF4EF", "theme_color": "#732A2A", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
