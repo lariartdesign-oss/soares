@@ -32,7 +32,6 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 .edit button{font:inherit;font-size:13px;border:0;background:#FAB725;color:#5A1F1F;border-radius:8px;padding:6px 10px;font-weight:600}
 .tot{display:flex;gap:10px;margin-bottom:8px;font-size:13px}.tot span{flex:1;background:#fff;border:1px solid #E5D3C8;border-radius:10px;padding:8px 10px;color:#5F5E5A}.tot b{display:block;font-size:17px;color:#732A2A}.tot .tt{background:#732A2A;border-color:#732A2A;color:#F4DEC8}.tot .tt b{color:#FAB725}.ds{font-size:12px;color:#5F5E5A;white-space:pre-line}.casa{font-size:11px;background:#F4DEC8;color:#5A1F1F;border-radius:6px;padding:1px 6px}
 .vazio{font-size:13px;color:#5F5E5A;padding:8px 0}
-.busca{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #E5D3C8;border-radius:10px;font-size:15px;margin:0 0 8px;background:#fff}.mais{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #732A2A;border-radius:10px;background:#fff;color:#732A2A;font-size:14px;font-weight:600}
 .rodape{font-size:11px;color:#5F5E5A;margin-top:18px;line-height:1.5}
 .nav3{display:flex;gap:6px;margin-top:10px}.nav3 a{flex:1;text-align:center;font-size:12px;font-weight:600;text-decoration:none;color:#F4DEC8;background:#5A1F1F;border-radius:20px;padding:6px 4px}.nav3 a.on{background:#FAB725;color:#5A1F1F}</style></head><body>
 <div class="top"><div class="marca">Sô Ares</div><div class="sub">painel da semana · terça a segunda</div>
@@ -44,7 +43,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div class="card" style="border-color:#732A2A"><small>Compras da semana</small><b id="cTop">–</b><div class="d">notas de fornecedor</div></div>
 <div class="card" style="display:none"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
 <div class="card"><small>Entrou na semana</small><b id="entrou">–</b><div class="d" id="entrouD"></div></div>
-<div class="card"><small>Já pago na semana</small><b id="pago">–</b></div>
+<div class="card"><small>Contas pagas na semana</small><b id="pago">–</b><small id="pagoD" style="display:block;opacity:.75"></small></div>
 <div class="card"><small>Falta pagar fornecedores</small><b id="falta">–</b><div class="d">até segunda</div></div>
 </div>
 <h3>Vendas por dia</h3>
@@ -53,7 +52,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <h3>Fornecedores</h3>
 <div id="forn"></div>
 <h3>Pagamentos da semana</h3>
-<div id="pagosTot"></div><input class="busca" id="buscaPag" placeholder="🔎 Pesquisar pagamento (nome, descrição, valor)"><div id="pagos"></div>
+<div id="pagos"></div>
 <h3>📅 Mês <span id="mesNome"></span></h3><div id="mes"><div class="vazio">Carregando…</div></div>
 <div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Atualiza sozinho a cada minuto.</div>
 </main>
@@ -78,9 +77,15 @@ function mover(k){var d=parse(semana);d.setDate(d.getDate()+7*k);semana=iso(d);c
 var NOMES=['dom','seg','ter','qua','qui','sex','sáb'];
 function rot(s){var d=parse(s);return NOMES[d.getDay()]+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
 function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:n;}
-function mostra(r){
+function ehForn(x){return ['Sid','Eduardo','Santina','João','Farinha'].indexOf(String(x.quem||'').trim().split(' ')[0])>=0;}
+function dow(x){return parse(String(x.data).slice(0,10)).getDay();}
+function mostra(r,rp){
+var _pagosAll=r.pagos||[];var _fornPrev=0;
+var _fornEsta=_pagosAll.filter(function(x){if(!ehForn(x))return false;if(dow(x)===1)return true;_fornPrev+=x.valor;return false;});
+((rp&&rp.pagos)||[]).forEach(function(x){if(ehForn(x)&&dow(x)!==1)_fornEsta.push(x);});
+var _contas=_pagosAll.filter(function(x){return !ehForn(x);});
 var _fs={};(r.fornecedores||[]).forEach(function(f){_fs[f.nome]={nome:f.nome,notas:f.notasSemana||0,pago:0};});
-(r.pagos||[]).forEach(function(x){var w=String(x.quem||'').trim().split(' ')[0];if(['Sid','Eduardo','Santina','João','Farinha'].indexOf(w)>=0){if(!_fs[w])_fs[w]={nome:w,notas:0,pago:0};_fs[w].pago+=x.valor;}});
+_fornEsta.forEach(function(x){var w=String(x.quem||'').trim().split(' ')[0];if(['Sid','Eduardo','Santina','João','Farinha'].indexOf(w)>=0){if(!_fs[w])_fs[w]={nome:w,notas:0,pago:0};_fs[w].pago+=x.valor;}});
 r.fornecedores=Object.keys(_fs).map(function(k){var f=_fs[k];f.falta=Math.round((f.notas-f.pago)*100)/100;return f;}).filter(function(f){return f.notas||f.pago;});
 r.faltaForn=r.fornecedores.reduce(function(s,f){return s+Math.max(f.falta,0);},0);
 
@@ -93,26 +98,16 @@ el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
 el('entrou').textContent=brl(r.entrou);
 var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
 el('entrouD').textContent=det.join(' · ');
-el('pago').textContent=brl(r.totalPago);var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notas||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
+el('pago').textContent=brl(_contas.reduce(function(a,x){return a+x.valor;},0));el('pagoD').textContent=_fornPrev?'+ fornecedores da semana passada '+brl(_fornPrev):'sem fornecedores';var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notas||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
 var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
 el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
 else{el('forn').innerHTML='<table><tr><th>Fornecedor</th><th class="n">Notas</th><th class="n">Pago</th><th class="n">Falta</th></tr>'+r.fornecedores.map(function(f){return '<tr><td>'+esc(f.nome)+'</td><td class="n">'+brl(f.notas)+'</td><td class="n">'+brl(f.pago)+'</td><td class="n '+(f.falta>0?'falta':'zero')+'">'+(f.falta>0?brl(f.falta):'ok')+'</td></tr>';}).join('')+'</table>';}
-PAGOS=r.pagos||[];if(!PAGOS.length){el('pagosTot').innerHTML='';el('buscaPag').style.display='none';el('pagos').innerHTML='<div class="vazio">Nenhum pagamento lançado nesta semana.</div>';}
-else{var te=0,tc=0;PAGOS.forEach(function(p){if(p.onde==='Casa')tc+=p.valor;else te+=p.valor;});el('pagosTot').innerHTML='<div class="tot"><span>Empório <b>'+brl(te)+'</b></span><span>Casa <b>'+brl(tc)+'</b></span><span class="tt">Total <b>'+brl(te+tc)+'</b></span></div>';el('buscaPag').style.display='';desenhaPagos();}
+if(!r.pagos.length){el('pagos').innerHTML='<div class="vazio">Nenhum pagamento lançado nesta semana.</div>';}
+else{var te=0,tc=0;r.pagos.forEach(function(p){if(p.onde==='Casa')tc+=p.valor;else te+=p.valor;});el('pagos').innerHTML='<div class="tot"><span>Empório <b>'+brl(te)+'</b></span><span>Casa <b>'+brl(tc)+'</b></span><span class="tt">Total <b>'+brl(te+tc)+'</b></span></div><table><tr><th>Dia</th><th>Para</th><th>Como</th><th class="n">Valor</th></tr>'+r.pagos.map(function(p){return '<tr><td class="dia">'+rot(p.data)+'</td><td>'+esc(String(p.quem).split(' (')[0])+(p.onde==='Casa'?' <span class="casa">casa</span>':'')+(ehForn(p)&&dow(p)!==1?' <span class="casa">notas da semana passada</span>':'')+(p.parcelas>1?'<div class="ds">parcela de '+p.parcelas+'x (total '+brl(p.total)+')</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</td><td>'+esc(p.como)+'</td><td class="n">'+brl(p.valor)+'</td></tr>';}).join('')+'</table>';}
 }
-var PAGOS=[],VER_PAG=5;
-function semAc(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function desenhaPagos(){var q=semAc(el('buscaPag').value).trim();var lista=PAGOS.filter(function(p){if(!q)return true;return semAc([p.quem,p.desc,p.como,p.onde,rot(p.data),brl(p.valor),p.valor].join(' ')).indexOf(q)>=0;});
-if(!lista.length){el('pagos').innerHTML='<div class="vazio">Nenhum pagamento encontrado.</div>';return;}
-var vis=lista.slice(0,VER_PAG);
-var h='<table><tr><th>Dia</th><th>Para</th><th>Como</th><th class="n">Valor</th></tr>'+vis.map(function(p){return '<tr><td class="dia">'+rot(p.data)+'</td><td>'+esc(String(p.quem).split(' (')[0])+(p.onde==='Casa'?' <span class="casa">casa</span>':'')+(p.parcelas>1?'<div class="ds">parcela de '+p.parcelas+'x (total '+brl(p.total)+')</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</td><td>'+esc(p.como)+'</td><td class="n">'+brl(p.valor)+'</td></tr>';}).join('')+'</table>';
-if(lista.length>VER_PAG)h+='<button class="mais" id="maisPag">Mostrar mais ('+(lista.length-VER_PAG)+' restantes)</button>';
-else if(lista.length>5)h+='<div class="ds" style="margin-top:6px;text-align:center">Mostrando todos os '+lista.length+' pagamentos.</div>';
-el('pagos').innerHTML=h;var bt=el('maisPag');if(bt)bt.onclick=function(){VER_PAG+=5;desenhaPagos();};}
-el('buscaPag').oninput=function(){VER_PAG=5;desenhaPagos();};
-function carrega(){google.script.run.withSuccessHandler(mostra).withFailureHandler(function(){el('status').className='status neutro';el('status').textContent='Não carregou. Confira a internet.';}).painel(semana);}
-el('ant').onclick=function(){VER_PAG=5;el('buscaPag').value='';mover(-1);};el('prox').onclick=function(){VER_PAG=5;el('buscaPag').value='';mover(1);};
+function carrega(){var _s=semana,_n=parse(semana);_n.setDate(_n.getDate()+7);_n=iso(_n);google.script.run.withSuccessHandler(function(r){google.script.run.withSuccessHandler(function(rp){if(_s===semana)mostra(r,rp);}).withFailureHandler(function(){if(_s===semana)mostra(r,null);}).painel(_n);}).withFailureHandler(function(){el('status').className='status neutro';el('status').textContent='Não carregou. Confira a internet.';}).painel(semana);}
+el('ant').onclick=function(){mover(-1);};el('prox').onclick=function(){mover(1);};
 el('salvar').onclick=function(){var v=num(el('inPartida').value);if(isNaN(v)){el('inPartida').style.borderColor='#A32D2D';return;}el('inPartida').style.borderColor='';el('salvar').textContent='…';google.script.run.withSuccessHandler(function(r){el('salvar').textContent='Salvar';el('inPartida').value='';mostra(r);}).salvarPartida(semana,v);};
 
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -126,9 +121,11 @@ var fim=iso(new Date(parse(ts[k]).getTime()+6*864e5));var st=fim<h?'feita':(ts[k
 if(st==='feita'&&(v||c)){vF+=v;cF+=c;nF++;}if(st!=='futura'){vR+=v;cR+=c;}linhas.push({t:ts[k],v:v,c:c,st:st});});
 var mv=nF?vF/nF:0,mc=nF?cF/nF:0;var vP=vR,cP=cR;
 var html='<table><tr><th>Semana</th><th class="n">Vendas</th><th class="n">Compras</th><th class="n">Lucro</th></tr>';function lu(x){return '<td class="n" style="font-weight:600;color:'+(x<0?'#B23B3B':'#2E7D4F')+'">'+brl(x)+'</td>';}
-linhas.forEach(function(l){var fut=l.st==='futura';
-html+='<tr'+(fut?' style="color:#888780"':'')+'><td class="dia">'+rot(l.t)+(l.st==='atual'?' <span class="casa">agora</span>':'')+'</td>'+(fut?'<td class="n">–</td><td class="n">–</td><td class="n">–</td>':'<td class="n">'+brl(l.v)+'</td><td class="n">'+brl(l.c)+'</td>'+lu(l.v-l.c))+'</tr>';});
-html+='<tr style="font-weight:600;background:#F4DEC8"><td>Realizado no mês</td><td class="n">'+brl(vR)+'</td><td class="n">'+brl(cR)+'</td>'+lu(vR-cR)+'</tr></table>';html+='<div class="ds" style="margin-top:6px">Lucro = vendas da semana − notas de fornecedor da semana (que ele paga na semana seguinte).</div>';
+linhas.forEach(function(l){if(l.st==='futura'){vP+=mv;cP+=mc;}if(l.st==='atual'){vP+=Math.max(0,mv-l.v);cP+=Math.max(0,mc-l.c);}var fut=l.st==='futura';
+html+='<tr'+(fut?' style="color:#888780;font-style:italic"':'')+'><td class="dia">'+rot(l.t)+(l.st==='atual'?' <span class="casa">agora</span>':'')+(fut?' <span class="ds">previsão</span>':'')+'</td><td class="n">'+(fut?(mv?brl(mv):'–'):brl(l.v))+'</td><td class="n">'+(fut?(mc?brl(mc):'–'):brl(l.c))+'</td>'+(fut&&!mv&&!mc?'<td class="n">–</td>':lu(fut?mv-mc:l.v-l.c))+'</tr>';});
+html+='<tr style="font-weight:600"><td>Realizado</td><td class="n">'+brl(vR)+'</td><td class="n">'+brl(cR)+'</td>'+lu(vR-cR)+'</tr>';
+html+='<tr style="font-weight:600;background:#F4DEC8"><td>Previsão do mês</td><td class="n">'+brl(vP)+'</td><td class="n">'+brl(cP)+'</td>'+lu(vP-cP)+'</tr></table>';html+='<div class="ds" style="margin-top:6px">Lucro = vendas da semana − notas de fornecedor da semana (que ele paga na semana seguinte).</div>';
+if(!nF)html+='<div class="ds" style="margin-top:6px">A previsão aparece quando a primeira semana do mês fechar.</div>';
 el('mes').innerHTML=html;}
 semana=terca(new Date());carrega();carregaMes();setInterval(carrega,60000);
 </script></body></html>
