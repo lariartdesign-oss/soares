@@ -43,7 +43,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div class="card" style="border-color:#732A2A"><small>Compras da semana</small><b id="cTop">–</b><div class="d">notas de fornecedor</div></div>
 <div class="card" style="display:none"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
 <div class="card"><small>Entrou na semana</small><b id="entrou">–</b><div class="d" id="entrouD"></div></div>
-<div class="card"><small>Contas pagas na semana</small><b id="pago">–</b><small id="pagoD" style="display:block;opacity:.75"></small></div>
+<div class="card"><small>Contas pagas na semana</small><b id="pago">–</b></div>
 <div class="card"><small>Falta pagar fornecedores</small><b id="falta">–</b><div class="d">até segunda</div></div>
 </div>
 <h3>Vendas por dia</h3>
@@ -98,7 +98,7 @@ el('partida').textContent=r.partida===null?'não informado':brl(r.partida);
 el('entrou').textContent=brl(r.entrou);
 var det=[];if(r.ent.receb)det.push('inclui recebimentos '+brl(r.ent.receb));if(r.ent.fiado)det.push('a receber '+brl(r.ent.fiado));if(r.ent.permuta)det.push('permuta '+brl(r.ent.permuta));
 el('entrouD').textContent=det.join(' · ');
-el('pago').textContent=brl(_contas.reduce(function(a,x){return a+x.valor;},0));el('pagoD').textContent=_fornPrev?'+ fornecedores da semana passada '+brl(_fornPrev):'sem fornecedores';var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notas||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
+el('pago').textContent=brl(_contas.reduce(function(a,x){return a+x.valor;},0));var vt=0;r.dias.forEach(function(d){vt+=d.total;});el('vTop').textContent=brl(vt);var ct=0;r.fornecedores.forEach(function(f){ct+=f.notas||0;});el('cTop').textContent=brl(ct);var vs=0;r.dias.forEach(function(d){vs+=d.total;});el('vSem').textContent=brl(vs);el('falta').textContent=brl(r.faltaForn);
 var max=1;r.dias.forEach(function(d){if(d.total>max)max=d.total;});
 el('dias').innerHTML=r.dias.map(function(d){var wf=d.feira/max*100,wr=d.rua/max*100;return '<div class="bar"><span class="l">'+rot(d.data)+'</span><span class="t"><span class="f" style="width:'+wf+'%"></span><span class="r" style="left:'+wf+'%;width:'+wr+'%"></span></span><span class="v">'+(d.total?brl(d.total):'–')+'</span></div>';}).join('');
 if(!r.fornecedores.length){el('forn').innerHTML='<div class="vazio">Nenhuma nota lançada ainda.</div>';}
