@@ -43,7 +43,7 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div class="card" style="border-color:#732A2A"><small>Compras da semana</small><b id="cTop">–</b><div class="d">notas de fornecedor</div></div>
 <div class="card" style="display:none"><small>Saldo de partida</small><b id="partida">–</b><div class="d">Stone + dinheiro na terça</div><div class="edit"><input id="inPartida" inputmode="decimal" placeholder="ex.: 2650"><button id="salvar">Salvar</button></div></div>
 <div class="card"><small>Entrou na semana</small><b id="entrou">–</b><div class="d" id="entrouD"></div></div>
-<div class="card"><small>Contas pagas na semana</small><b id="pago">–</b></div>
+<div class="card"><small>Contas pagas na semana</small><b id="pago">–</b><div class="d" id="pagoD"></div></div>
 <b id="falta" style="display:none"></b>
 </div>
 <h3>Vendas por dia</h3>
@@ -53,8 +53,9 @@ td{padding:8px;border-bottom:1px solid #F0E4DC}td.n,th.n{text-align:right;white-
 <div id="forn"></div>
 <h3>Pagamentos da semana</h3>
 <div id="pagos"></div>
+<h3>⛽ Gasolina (paga no mês seguinte)</h3><div id="gas"><div class="vazio">Carregando…</div></div>
 <h3>📅 Mês <span id="mesNome"></span></h3><div id="mes"><div class="vazio">Carregando…</div></div>
-<div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Atualiza sozinho a cada minuto.</div>
+<div class="rodape">Entradas = feiras (dinheiro + maquininha + Pix) + vendas na rua (sem fiado e permuta) + outros recebimentos do Empório. Empréstimo não entra. Pagamento de fornecedor de domingo e segunda conta na nota da própria semana; de terça a sábado, na da semana anterior. Atualiza sozinho a cada minuto.</div>
 </main>
 <script>
 var API='https://script.google.com/macros/s/AKfycbyr6PVzPU8ioE1gyWWOhg_-vvJZ5KRDLAWckPNcc0mU4ZREr2eROIQa0yA_51PG4gBXIw/exec';
@@ -77,14 +78,16 @@ function mover(k){pgVis=4;var d=parse(semana);d.setDate(d.getDate()+7*k);semana=
 var NOMES=['dom','seg','ter','qua','qui','sex','sáb'];
 function rot(s){var d=parse(s);return NOMES[d.getDay()]+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);}
 function num(t){t=String(t).split('R$').join('').split(' ').join('');if(t.indexOf(',')>=0){t=t.split('.').join('').replace(',','.');}var n=parseFloat(t);return isNaN(n)?NaN:n;}
-function ehForn(x){return ['Sid','Eduardo','Santina','João','Farinha'].indexOf(String(x.quem||'').trim().split(' ')[0])>=0;}
+function ehEmp(x){return /empr[ée]stimo/i.test(String(x.quem||''));}
+function ehGas(x){return /^gasolina/i.test(String(x.quem||'').trim());}
+function ehForn(x){if(ehEmp(x))return false;return ['Sid','Eduardo','Santina','João','Farinha'].indexOf(String(x.quem||'').trim().split(' ')[0])>=0;}
 function dow(x){return parse(String(x.data).slice(0,10)).getDay();}
 var pgVis=4;function maisPg(){pgVis+=4;var h=[].slice.call(document.querySelectorAll('tr.pg')).filter(function(t){return t.style.display==='none';});h.slice(0,4).forEach(function(t){t.style.display='';});var b=document.getElementById('maisPg');if(h.length<=4)b.remove();else b.textContent='Mostrar mais ('+(h.length-4)+')';}
 function mostra(r,rp){
 var _pagosAll=r.pagos||[];var _fornPrev=0;
-var _fornEsta=_pagosAll.filter(function(x){if(!ehForn(x))return false;if(dow(x)===1)return true;_fornPrev+=x.valor;return false;});
-((rp&&rp.pagos)||[]).forEach(function(x){if(ehForn(x)&&dow(x)!==1)_fornEsta.push(x);});
-var _contas=_pagosAll.filter(function(x){return !ehForn(x);});
+var _fornEsta=_pagosAll.filter(function(x){if(!ehForn(x))return false;if(dow(x)<=1)return true;_fornPrev+=x.valor;return false;});
+((rp&&rp.pagos)||[]).forEach(function(x){if(ehForn(x)&&dow(x)>1)_fornEsta.push(x);});
+var _contas=_pagosAll.filter(function(x){return !ehForn(x)&&!ehGas(x)&&!ehEmp(x);});var _gasSem=_pagosAll.filter(ehGas).reduce(function(a,x){return a+x.valor;},0);el('pagoD').textContent=_gasSem?'sem a gasolina: '+brl(_gasSem)+' fica para o mês que vem':'';
 var _fs={};(r.fornecedores||[]).forEach(function(f){_fs[f.nome]={nome:f.nome,notas:f.notasSemana||0,pago:0};});
 _fornEsta.forEach(function(x){var w=String(x.quem||'').trim().split(' ')[0];if(['Sid','Eduardo','Santina','João','Farinha'].indexOf(w)>=0){if(!_fs[w])_fs[w]={nome:w,notas:0,pago:0};_fs[w].pago+=x.valor;}});
 r.fornecedores=Object.keys(_fs).map(function(k){var f=_fs[k];f.falta=Math.round((f.notas-f.pago)*100)/100;return f;}).filter(function(f){return f.notas||f.pago;});
@@ -115,7 +118,10 @@ var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto
 var mesCarregado='';
 function carregaMes(){var b=parse(semana);var y=b.getFullYear(),mo=b.getMonth();var chave=y+'-'+mo;if(chave===mesCarregado)return;mesCarregado=chave;
 el('mesNome').textContent='· '+MESES[mo];var ts=[];var d=new Date(y,mo,1,12);while(d.getMonth()===mo){if(d.getDay()===2)ts.push(iso(d));d.setDate(d.getDate()+1);}
-var res=[];var i=0;function prox(){if(i>=ts.length){desenhaMes(ts,res);return;}var t=ts[i];google.script.run.withSuccessHandler(function(r){res.push(r);i++;prox();}).withFailureHandler(function(){res.push(null);i++;prox();}).painel(t);}prox();}
+var res=[];var i=0;var ini=terca(new Date(y,mo,1,12));function prox(){if(i>=ts.length){if(mesCarregado!==chave)return;desenhaMes(ts,res);if(ini===ts[0])desenhaGas(y,mo,res);else google.script.run.withSuccessHandler(function(r){if(mesCarregado===chave)desenhaGas(y,mo,res.concat([r]));}).withFailureHandler(function(){el('gas').innerHTML='<div class="vazio">Não carregou.</div>';}).painel(ini);return;}var t=ts[i];google.script.run.withSuccessHandler(function(r){res.push(r);i++;prox();}).withFailureHandler(function(){res.push(null);i++;prox();}).painel(t);}prox();}
+function desenhaGas(y,mo,res){var pre=y+'-'+('0'+(mo+1)).slice(-2),g=[],pg=0;res.forEach(function(r){((r&&r.pagos)||[]).forEach(function(x){if(String(x.data).slice(0,7)!==pre)return;if(ehGas(x))g.push(x);else if(/^posto/i.test(String(x.quem)))pg+=x.valor;});});
+g.sort(function(a,b){return a.data<b.data?-1:1;});var t=g.reduce(function(a,x){return a+x.valor;},0);
+el('gas').innerHTML='<div class="tot"><span>Pago em '+MESES[mo]+' (de '+MESES[(mo+11)%12]+') <b>'+brl(pg)+'</b></span><span class="tt">A pagar em '+MESES[(mo+1)%12]+' <b>'+brl(t)+'</b></span></div>'+(g.length?'<table><tr><th>Abasteceu em</th><th class="n">Valor</th></tr>'+g.map(function(x){return '<tr><td class="dia">'+rot(x.data)+'</td><td class="n">'+brl(x.valor)+'</td></tr>';}).join('')+'</table>':'<div class="vazio">Nenhum abastecimento lançado no mês.</div>');}
 function desenhaMes(ts,res){var h=iso(new Date());var linhas=[],vF=0,cF=0,nF=0,vR=0,cR=0;
 res.forEach(function(r,k){var v=0,c=0;if(r){r.dias.forEach(function(d){v+=d.total;});v-=(r.ent&&r.ent.permuta)||0;r.fornecedores.forEach(function(f){c+=f.notasSemana||0;});}
 var fim=iso(new Date(parse(ts[k]).getTime()+6*864e5));var st=fim<h?'feita':(ts[k]<=h?'atual':'futura');
