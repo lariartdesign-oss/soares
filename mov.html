@@ -92,7 +92,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function chips(id,ops,extra){var box=el(id);box.innerHTML='';ops.forEach(function(o){var b=document.createElement('button');b.textContent=o;b.onclick=function(){sel[id]=o;[].forEach.call(box.children,function(x){x.classList.toggle('on',x===b);});if(extra)el(extra).style.display=o==='Outro'?'':'none';el('erro').textContent='';};box.appendChild(b);});}
 chips('c_quem',['Sid','Eduardo','Santina','João (requeijão)','Farinha','Ajudante – Bruno','Ajudante – Renan','Gasolina','Posto (fatura do mês passado)','Conta da casa','Outro'],'quemOutro');
 chips('c_como',['Dinheiro','Pix','Débito','Crédito']);[].forEach.call(el('c_como').children,function(b){b.addEventListener('click',function(){el('bxParc').style.display=b.textContent==='Crédito'?'':'none';});});chips('c_onde',['Empório','Casa']);
-chips('c_forn',['Sid','Eduardo','Santina','João (requeijão)','Farinha','Outro'],'fornOutro');
+chips('c_forn',['Sid','Eduardo','Santina','Farinha','Outro'],'fornOutro');
 chips('c_oque',['A receber que pagou','Talita (cliente fixa)','Outro']);chips('c_comoR',['Dinheiro','Pix','Maquininha']);chips('c_ondeR',['Empório','Casa']);
 function limpa(){editId=null;el('cancEd').style.display='none';el('parc').value='';el('bxParc').style.display='none';sel={};[].forEach.call(document.querySelectorAll('.chs button'),function(x){x.classList.remove('on');});['valor','desc','deQuem','quemOutro','fornOutro'].forEach(function(i){el(i).value='';});el('quemOutro').style.display='none';el('fornOutro').style.display='none';}
 function setModo(m){modo=m;['pag','nota','rec'].forEach(function(k){el('m_'+k).classList.toggle('on',k===m);el('bx_'+k).style.display=k===m?'':'none';});
